@@ -106,7 +106,7 @@ impl ListenBrainzProvider {
         });
 
         if track.duration_secs > 0 {
-            additional_info["duration"] = json!(track.duration_secs);
+            additional_info["duration_ms"] = json!(u64::from(track.duration_secs) * 1000);
         }
         if let Some(track_number) = track.track_number {
             additional_info["tracknumber"] = json!(track_number.to_string());
@@ -282,6 +282,13 @@ mod tests {
             artist_primary: "A".to_string(),
             artist_mbids: mbids,
         }
+    }
+
+    #[test]
+    fn sends_the_duration_in_milliseconds() {
+        let meta = ListenBrainzProvider::build_track_metadata(&track(vec![]));
+        assert_eq!(meta["additional_info"]["duration_ms"], 200_000);
+        assert!(meta["additional_info"].get("duration").is_none());
     }
 
     #[test]
